@@ -1,69 +1,67 @@
-# Offline bKash via Bluetooth Mesh - Demo Backend
+# BridgeCash 
 
-This project is a proof-of-concept backend for enabling bKash transactions offline using a Bluetooth Mesh network. It simulates a resilient, decentralized method of transmitting transaction packets across devices without internet connectivity until they reach a "bridge node" that has an active internet connection.
+**Sending mobile money (like bKash) even when you have no internet — using Bluetooth.**
+
+## What is this project?
+
+Imagine you want to send money to a friend using bKash, but you have no internet connection. Normally, that's impossible — mobile money apps need the internet to talk to the bank's server.
+
+BridgeCash solves this problem. It lets phones pass a transaction to each other over **Bluetooth**, like passing a note from person to person, until the note reaches someone who *does* have internet. That person's phone then delivers the transaction to the server — and the payment goes through.
+
+This project is a **demo backend** (the "server side") that shows how this whole system could work.
+
+## How does it work? 
+
+1. **You send money** — your phone creates a small, encrypted transaction packet.
+2. **No internet? No problem** — your phone passes that packet to nearby phones over Bluetooth.
+3. **The packet keeps hopping** — from phone to phone, like a chain of people passing a letter — until it reaches a phone that has internet. This phone is called a **"bridge node."**
+4. **Delivery** — the bridge node uploads the packet to the server, and the transaction is completed safely.
+
+Along the way, the system makes sure that:
+- The same transaction never gets processed twice, even if several bridge phones upload it at the same time.
+- Old or reused packets are rejected, so no one can replay a transaction to steal money.
+- Transaction data is encrypted so it stays private while it hops between phones.
 
 ## Features
 
-- **Mesh Network Simulator**: Built-in API endpoints to simulate devices, inject packets into the mesh, gossip packets between nodes, and flush them to the server.
-- **Bridge Ingestion Endpoint**: The primary production endpoint where internet-connected bridge nodes upload captured mesh packets.
-- **Idempotency Handling**: Robust mechanism to prevent duplicate transactions if multiple bridge nodes upload the same transaction packet simultaneously.
-- **Packet Freshness Validation**: Rejects replayed or stale packets beyond a configurable TTL (Time-To-Live).
-- **Hybrid Encryption**: Uses RSA-OAEP for encrypting AES-256-GCM session keys to ensure packet contents remain secure across the mesh network.
-- **In-Memory Database**: Uses an embedded H2 database for zero-setup execution and testing.
-- **Demo Dashboard**: Integrated Thymeleaf-based UI to view simulated mesh state, accounts, and live transactions.
+- **Mesh Network Simulator** — Lets you pretend there's a whole network of phones out there. You can create fake devices, inject a transaction packet into the "mesh," and simulate it hopping from device to device (this hopping is called "gossiping"), then simulate it being flushed to the server.
+- **Bridge Ingestion Endpoint** — This is the real, main door into the system. It's the endpoint that a phone with internet (a "bridge node") uses to hand over the packets it collected from offline phones.
+- **Idempotency Handling** — A safety net that stops the same transaction from being processed twice, even if several bridge phones happen to upload the same packet at the same time.
+- **Packet Freshness Validation** — Every packet has an expiry window (TTL, or "Time-To-Live"). If a packet is too old or has already been used, it gets rejected — this stops someone from re-using an old transaction to trick the system.
+- **Hybrid Encryption** — Transaction contents are locked with AES-256-GCM, and the key to unlock them is itself locked with RSA-OAEP. In short: even if someone intercepts a packet while it's hopping across the mesh, they can't read or tamper with it.
+- **In-Memory Database** — Uses H2, a lightweight database that lives in memory. No installation or setup — it's ready the moment you run the app.
+- **Demo Dashboard** — A built-in web page (powered by Thymeleaf) where you can watch the simulated mesh, accounts, and live transactions as they happen.
+
+## What do I need to run it?
+
+- **Java 21** or newer installed on your computer
+- That's it — the project comes with everything else it needs built in.
+
+## How do I run it?
+
+Open the project on VS Code and run it on terminal:
+
+```
+./mvnw spring-boot:run
+```
+
+Once it starts, open your browser and go to:
+```
+http://localhost:8080
+```
+
+## How to stop it
+
+Go back to the terminal where it's running and press:
+```
+Ctrl + C
+```
+Then close the browser tab. This shuts down the server.
 
 ## Technologies Used
+
 - **Java 21**
 - **Spring Boot 3.3.5** (Web, Data JPA, Thymeleaf, Validation)
 - **H2 Database** (In-memory)
 - **Maven** for build and dependency management
-
-## Prerequisites
-- Java 21 or higher
-- Maven 3.6+ (Optional, project includes `mvnw` wrapper)
-
-## Running the Application
-
-To run the application locally without any setup:
-
-
-
-# On Windows
- ....bash
-./mvnw.cmd spring-boot:run
-```
-
-The server will start on `http://localhost:8080`.
-
-## Endpoints Overview
-
-### Public Key API
-- `GET /api/server-key`: Allows sender phones to fetch the server's RSA public key for packet encryption.
-
-### Demo & Simulator APIs
-- `POST /api/demo/send`: Simulate a sender creating a packet and injecting it into the mesh.
-- `GET /api/mesh/state`: View the state of all virtual devices in the mesh.
-- `POST /api/mesh/gossip`: Simulate a single round of Bluetooth broadcasting between devices.
-- `POST /api/mesh/flush`: Simulate bridge nodes finding an internet connection and concurrently uploading held packets.
-- `POST /api/mesh/reset`: Clear the simulated mesh and idempotency cache.
-
-### Bridge Ingestion API (Production)
-- `POST /api/bridge/ingest`: The main endpoint for internet-connected nodes to push offline mesh packets to the bKash servers.
-
-### View Endpoints
-- `GET /api/accounts`: List all registered accounts and balances.
-- `GET /api/transactions`: View the latest 20 settled transactions.
-
-## Accessing the H2 Console
-The application uses an in-memory database. You can inspect tables and data by visiting:
-- **URL**: `http://localhost:8080/h2-console`
-- **JDBC URL**: `jdbc:h2:mem:bkashmesh`
-- **Username**: `sa`
-- **Password**: *(leave blank)*
-
-## Security & Concurrency
-A primary focus of this demo is handling edge cases inherent to mesh networks:
-- **Concurrent duplicate uploads**: Solved via `IdempotencyService` that remembers processed packet hashes.
-- **Replay attacks**: Packets are cryptographically signed and have an enforced max age (TTL).
-
 
