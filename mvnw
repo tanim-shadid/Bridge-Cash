@@ -43,3 +43,4 @@ exec "$JAVA_EXE" \
   -classpath "$WRAPPER_JAR" \
   "-Dmaven.multiModuleProjectDirectory=$BASE_DIR" \
   org.apache.maven.wrapper.MavenWrapperMain "$@"
+
