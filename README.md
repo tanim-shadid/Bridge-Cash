@@ -1,12 +1,12 @@
 # BridgeCash 
 
-**Sending mobile money (like bKash) even when you have no internet — using Bluetooth.**
+**Sending money (like bKash) even when you have no internet — using Bluetooth.**
 
 ## What is this project?
 
-Imagine you want to send money to a friend using bKash, but you have no internet connection. Normally, that's impossible — mobile money apps need the internet to talk to the bank's server.
+Imagine you want to send money to a friend using bKash, but you have no internet connection. Normally, that's impossible because mobile money apps need the internet to talk to the bank's server.
 
-BridgeCash solves this problem. It lets phones pass a transaction to each other over **Bluetooth**, like passing a note from person to person, until the note reaches someone who *does* have internet. That person's phone then delivers the transaction to the server — and the payment goes through.
+BridgeCash solves this problem. It lets phones pass a transaction to each other over **Bluetooth**, like passing a note from person to person, until the note reaches someone who *does* have internet. That person's phone then delivers the transaction to the server and the payment goes through.
 
 This project is a **demo backend** (the "server side") that shows how this whole system could work.
 
@@ -31,11 +31,6 @@ Along the way, the system makes sure that:
 - **Hybrid Encryption** — Transaction contents are locked with AES-256-GCM, and the key to unlock them is itself locked with RSA-OAEP. In short: even if someone intercepts a packet while it's hopping across the mesh, they can't read or tamper with it.
 - **In-Memory Database** — Uses H2, a lightweight database that lives in memory. No installation or setup — it's ready the moment you run the app.
 - **Demo Dashboard** — A built-in web page (powered by Thymeleaf) where you can watch the simulated mesh, accounts, and live transactions as they happen.
-
-## What do I need to run it?
-
-- **Java 21** or newer installed on your computer
-- That's it — the project comes with everything else it needs built in.
 
 ## How do I run it?
 
