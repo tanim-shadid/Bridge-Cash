@@ -12,7 +12,7 @@ import java.math.BigDecimal;
  *            differ, so the resulting ciphertexts and their hashes also differ.
  *   - signedAt: lets the server reject stale packets ("freshness window"). Without
  *               this, an attacker who got the ciphertext could replay it weeks later.
- *   - pinHash: in a real system the user enters a UPI PIN; we'd verify it against
+ *   - pinHash: in a real system the user enters a bKash PIN; we'd verify it against
  *              a hash held by the bank. Here we just record it for realism.
  */
 public class PaymentInstruction {
